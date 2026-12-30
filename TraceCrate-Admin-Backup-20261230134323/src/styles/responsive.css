@@ -1,0 +1,90 @@
+/* The rail shares the same vertical inset in both desktop modes. */
+@media (min-width: 901px) {
+  .compact {
+    --width: 72px;
+    --left: 1.4vw;
+    --gap: 1.4vw;
+  }
+  .compact .rail {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .compact .brand {
+    justify-content: center;
+  }
+  .compact .brand img,
+  .compact .rail span,
+  .compact .rail small,
+  .compact .rail a::after {
+    display: none;
+  }
+  .compact .rail a:is(.active, :hover),
+  .compact .exit:hover {
+    background: var(--active);
+    color: var(--ink);
+  }
+}
+@media (max-width: 900px) {
+  .shell main {
+    margin: 0;
+    padding: 16px;
+  }
+  .toolbar,
+  .heading {
+    margin-bottom: 16px;
+  }
+  .toolbar > button {
+    display: block;
+    padding: 12px;
+  }
+  .rail {
+    visibility: hidden;
+    transform: translateX(-125%);
+    transition:
+      transform var(--motion),
+      visibility var(--motion);
+  }
+  .open .rail {
+    visibility: visible;
+    transform: none;
+  }
+  .open .shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #14171f66;
+    z-index: 4;
+  }
+  .login {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 24px;
+  }
+  .login form {
+    width: min(100%, 480px);
+  }
+  .login img {
+    grid-row: 1;
+    width: min(100%, 480px);
+    height: 130px;
+    margin: auto;
+    object-fit: contain;
+    background: black;
+  }
+}
+@media (max-width: 560px) {
+  .heading span {
+    display: none;
+  }
+  .record-tools form {
+    flex-direction: column;
+  }
+  .record-tools input {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell {
+    --motion: 0s;
+  }
+}

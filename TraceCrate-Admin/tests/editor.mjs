@@ -1,0 +1,17 @@
+import {draftFor,payload} from "../src/models/content.js";
+import {checkImages} from "../src/features/content/checkImages.js";
+import assert from "node:assert/strict";
+const blog=draftFor("blogs",{title:"Example",body:"Original"});
+blog.elements.push({type:"heading",level:2,text:"Start"},{type:"paragraph",text:"Paragraph"},{type:"image",url:"https://example.org/image.webp"});
+assert.throws(()=>checkImages(payload("blogs",blog)));
+Object.assign(blog.elements[2],{alt:"Example",image_title:"Example title"});
+const result=payload("blogs",blog);
+checkImages(result);
+assert.equal(result.body,"Original");
+assert.equal(draftFor("blogs",result).elements.length,3);
+assert.equal(draftFor("blogs",{body:"Original"}).body,"Original");
+assert.equal(draftFor("blogs",{body:"Original",elements:[{type:"paragraph",text:"Original"}]}).body,"");
+assert.throws(()=>checkImages({media:{icon_svg_url:"test",icon_alt:"alt"}}));
+assert.throws(()=>checkImages({seo:{og_image_url:"test"}}));
+assert.throws(()=>checkImages([{items:[{image_url:"test"}]}]));
+console.log("Editor validation and article preservation PASS");

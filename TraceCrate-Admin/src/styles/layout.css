@@ -1,0 +1,149 @@
+.shell {
+  --top: 3.5dvh;
+  --left: 3.55vw;
+  --width: clamp(222px, 13.75vw, 280px);
+  --gap: 2.4vw;
+}
+.rail {
+  position: fixed;
+  inset: var(--top) auto 4.8dvh var(--left);
+  width: var(--width);
+  display: flex;
+  flex-direction: column;
+  padding: 25px 18px;
+  color: var(--nav);
+  background: var(--ink);
+  border-radius: var(--round);
+  box-shadow: 0 1px 10px #14171f26;
+  overflow: auto;
+  scrollbar-width: thin;
+  transition:
+    width var(--motion),
+    left var(--motion),
+    background var(--motion);
+  z-index: 5;
+}
+.brand,
+.rail a,
+.exit,
+.rail small,
+.toolbar,
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  justify-content: space-between;
+  min-height: 42px;
+  margin-bottom: 22px;
+}
+.brand img {
+  width: 91px;
+}
+.brand button {
+  border-radius: 8px;
+  padding: 4px;
+  background: var(--hover);
+}
+.rail small {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.rail small::after {
+  content: "";
+  height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+  flex: 1;
+}
+.rail a,
+.exit {
+  padding: 11px 9px;
+  border-radius: 9px;
+  margin-bottom: 3px;
+}
+.rail svg {
+  flex-shrink: 0;
+}
+.rail a:hover,
+.exit:hover,
+.rail a.active {
+  color: var(--paper);
+  background: var(--hover);
+}
+.rail a.active::after {
+  content: "•";
+  margin-left: auto;
+}
+.exit {
+  margin-top: auto;
+}
+.shell main {
+  margin-left: calc(var(--left) + var(--width) + var(--gap));
+  padding: var(--top) 2.9vw 50px 0;
+  transition: margin-left var(--motion);
+}
+.toolbar {
+  margin-bottom: 31px;
+}
+.toolbar > button,
+.shade {
+  display: none;
+}
+.finder {
+  position: relative;
+  width: min(305px, 100%);
+}
+.finder input,
+.toolbar button {
+  border-radius: 10px;
+  background: var(--paper);
+}
+.finder input {
+  width: 100%;
+  padding: 0 45px 0 18px;
+}
+.finder svg {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  color: var(--muted);
+}
+.results {
+  position: absolute;
+  top: 110%;
+  width: 100%;
+  padding: 6px;
+  background: var(--paper);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  z-index: 2;
+}
+.results > * {
+  display: block;
+  padding: 10px;
+}
+.results a:hover {
+  background: var(--soft);
+}
+.heading {
+  justify-content: space-between;
+  padding: 15px 19px;
+  margin-bottom: 28px;
+}
+.heading h1 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.heading span {
+  font-size: 13px;
+}
+.heading b {
+  background: var(--soft);
+  padding: 8px 18px;
+  border-radius: 9px;
+  font-weight: 500;
+}

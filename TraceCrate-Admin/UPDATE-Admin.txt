@@ -1,0 +1,18 @@
+Trace Crate | Blog and service update
+Apply to the existing Admin project only. Stop the development server and back up these files first. Extract the ZIP in the folder containing package.json. Merge folders and replace matching files. Keep all other files. Restart the server. No database migration or dependency change is included.
+Files replaced or added
+src/features/content/MediaField.jsx
+src/features/content/BlogFields.jsx
+src/features/content/useMediaQueue.js
+src/features/content/Controls.jsx
+src/features/content/ContentPage.jsx
+src/features/content/ServiceFields.jsx
+src/features/content/Editor.jsx
+src/models/content.js
+
+Admin > Blogs > Add Blog
+All blog fields can be skipped. Use Active and clear the schedule for immediate publication. A future local date schedules publication. A new blank record becomes inactive. A missing title uses the subtitle, excerpt, block text or Untitled post. A missing category uses General.
+Images & SEO > Select several photos. The next free slots are featured cover, thumbnail, article hero. Additional images become article blocks. Individual file selectors replace a particular photo. Use JPG, PNG or WebP up to 2 MB each. The public site reuses a single photo when other slots are empty.
+Content blocks > choose type > Add Block. Move blocks with the arrows. Save all once. The editor stages files locally until Save all. Separate uploads happen before saving the database record. If an upload fails, correct it and retry in the same editor. Successful uploads can remain on disk after a failed save.
+Public pages use /blog and /blog/{slug}. The first three results are highlighted on page one, with featured records first. Additional records appear below. Related posts use the same category.
+Services > Add Service. Supply title and timeline summary. Featured & Media enables overview placement. A filled sub-service requires a title. All tabs save together. The four service statistics are fixed in ServiceHero.tsx. The old detail.metrics_bar data is ignored on the website.

@@ -1,0 +1,85 @@
+:root {
+  --ink: #14171f;
+  --paper: #fff;
+  --canvas: #ececea;
+  --muted: #646b78;
+  --nav: #afb5c0;
+  --line: #dddfe3;
+  --soft: #f5f7fa;
+  --active: #cddfff;
+  --hover: #ffffff10;
+  --success: #007557;
+  --mint: #cef8ea;
+  --red: #bf3038;
+  --rose: #fff1f2;
+  --shadow: 0 3px 10px #14171f0a;
+  --round: 16px;
+  --motion: 240ms ease;
+}
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font:
+    15px/1.5 Poppins,
+    "Segoe UI",
+    sans-serif;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+input,
+textarea,
+select {
+  accent-color: var(--ink);
+}
+input:not([type="checkbox"]),
+select {
+  min-height: 42px;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.panel {
+  background: var(--paper);
+  border-radius: var(--round);
+  box-shadow: var(--shadow);
+}
+.btn {
+  border-radius: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.btn.primary {
+  background: var(--ink);
+  padding: 11px 20px;
+}
+.btn.danger {
+  background: var(--rose);
+  color: var(--red);
+}
+.btn.live,
+.btn.inactive {
+  border: none;
+  border-radius: 20px;
+  padding: 5px 13px;
+}
+.btn.live {
+  color: var(--success);
+  background: var(--mint);
+}
+.btn.inactive {
+  color: var(--muted);
+  background: var(--soft);
+}
+[role="dialog"] {
+  overflow-wrap: anywhere;
+}
+[role="dialog"] h2 {
+  font-weight: 600;
+}

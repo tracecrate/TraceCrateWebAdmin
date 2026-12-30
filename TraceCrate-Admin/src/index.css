@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "./styles/theme.css";
+@import "./styles/layout.css";
+@import "./styles/records.css";
+@import "./styles/login.css";
+@import "./styles/responsive.css";

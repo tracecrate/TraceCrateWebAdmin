@@ -1,0 +1,72 @@
+.record-tools {
+  margin-bottom: 12px;
+  padding: 18px;
+}
+.record-tools form {
+  justify-content: space-between;
+}
+.record-tools input {
+  width: min(305px, 100%);
+  min-width: 0;
+}
+.records {
+  padding: 12px 0 16px;
+}
+.records > div:last-child {
+  padding-inline: 16px;
+}
+.records th,
+.records td {
+  border-color: var(--line);
+  padding: 14px 18px;
+}
+.records tr,
+.records thead {
+  border-color: var(--line);
+}
+.records th {
+  cursor: grab;
+  white-space: nowrap;
+  background: var(--soft);
+  font-weight: 500;
+}
+.records th::before {
+  content: "⠿ ";
+  color: var(--muted);
+}
+.records td {
+  min-width: 135px;
+  overflow-wrap: anywhere;
+}
+.records tbody tr:hover {
+  background: var(--soft);
+}
+.records select {
+  text-transform: capitalize;
+  border-color: var(--line);
+}
+.picker {
+  margin: 0 16px 12px;
+  font-size: 14px;
+}
+.picker summary {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 14px;
+  width: fit-content;
+  list-style: none;
+}
+.picker div {
+  display: flex;
+  max-width: 290px;
+  align-items: center;
+}
+.picker label {
+  flex: 1;
+}
+.picker button {
+  padding: 6px 12px;
+  background: var(--soft);
+  margin: 3px;
+  border-radius: 7px;
+}

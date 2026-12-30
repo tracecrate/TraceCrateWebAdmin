@@ -1,0 +1,2 @@
+# Verification
+Vite production build passed. Central image policy tested at 1 MiB, above the limit, all supported raster extensions, disallowed extensions and SVG 100 KiB boundary. The static admin logo was converted to WebP. No browser or live cPanel verification performed; use matching Laravel backend and its setup guide. No node_modules or locally compiled dist shipped; build after configuring VITE_API_BASE_URL for your deployment.

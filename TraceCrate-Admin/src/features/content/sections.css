@@ -1,0 +1,104 @@
+.builder {
+    min-width: 0;
+    font-size: 14px;
+}
+.builder p {
+    margin: 10px 0;
+    color: #536172;
+}
+.builder-row {
+    border: 1px solid #dde2e6;
+    border-radius: 14px;
+    margin-top: 10px;
+}
+.builder-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 10px;
+    background: #f6f8fa;
+    border-radius: 14px;
+}
+.builder .builder-bar select {
+    width: auto;
+    max-width: 100%;
+    padding: 8px;
+}
+.builder button {
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+}
+.builder button:hover {
+    background: #e1f6f3;
+}
+.builder .builder-name,
+.builder-bar strong {
+    flex: 1;
+    text-align: left;
+    min-width: 135px;
+    overflow-wrap: anywhere;
+}
+.builder .builder-name {
+    background: transparent;
+    border: 0;
+    font-weight: 600;
+}
+.builder small {
+    display: block;
+    color: #667085;
+    font-weight: 400;
+}
+.builder > .builder-bar button {
+    background: #14171f;
+    color: white;
+}
+.builder .section-body {
+    padding: 16px;
+}
+.builder button:disabled {
+    opacity: 0.5;
+}
+.service-menu summary {display:flex;align-items:center;gap:12px;cursor:pointer;padding:13px 12px}
+.service-menu summary:after {content:"+";margin-left:auto}
+.service-menu[open] summary:after {content:"−"}
+.rail .service-menu a {font-size:13px;padding-left:24px}
+.compact .rail .service-menu a {padding-left:0;justify-content:center}
+.section-workspace {padding:clamp(14px,3vw,30px);margin-top:20px}
+.section-workspace > .fields {margin-bottom:22px}
+.section-workspace fieldset {min-width:0}
+.section-save {display:flex;gap:12px;align-items:center;justify-content:flex-end;position:sticky;bottom:0;background:white;padding:16px 0;border-top:1px solid #eee;margin-top:18px}
+.section-save span {font-size:14px;overflow-wrap:anywhere}
+.rail nav{overflow-y:auto;min-height:0;scrollbar-width:thin}
+.rail .section-links summary{font-size:13px;padding-left:23px;white-space:nowrap;gap:8px}
+.rail .section-links a{font-size:12px;padding:8px 6px 8px 32px;min-height:34px;height:auto}
+.rail .section-links a.active{color:#6deddd;background:#163334}
+.section-links{border-left:1px solid #ffffff1c}
+.builder button[role=switch]{border:none;background:#eee;color:#555;border-radius:30px;font-size:13px}
+.builder button[role=switch][aria-checked=true]{background:#ccf8ea;color:#06614f}
+.quick-list small{display:block;color:#667085;margin:4px 0 10px}
+.quick-list>div{display:flex;align-items:center;gap:5px;margin:5px 0}
+.quick-list span{font:12px monospace;width:20px;color:#667085}
+.quick-list input{flex:1;min-width:0}
+.quick-list button,.builder .quick-list button{padding:5px 8px;background:#f5f7fa;border:0;border-radius:6px;cursor:pointer}
+.quick-list button:disabled{opacity:.35}
+.quick-list button:last-child{color:#b62a40}
+.section-save{z-index:2}
+.section-workspace .builder-row:has(.section-body){border-color:#48afa9}
+@media(min-width:901px){.compact .section-links a{font-size:10px;white-space:normal;text-align:center;padding:5px}}
+.section-workspace .builder button.append {background:#14171f;color:white}
+.section-workspace .builder button.append:hover {background:#11635c}
+.section-workspace .fields>* {min-width:0}
+.section-workspace .builder select {max-width:100%}
+@media(max-width:640px){
+ .section-workspace .section-body,.section-workspace .repeat,.section-workspace .drop{padding:9px}
+ .section-workspace .builder-bar {gap:6px;padding:8px}
+ .section-workspace .builder-bar button{font-size:12px;padding:7px}
+ .section-workspace .builder-name{flex-basis:60%}
+ .section-workspace .section-save{flex-wrap:wrap}
+ .quick-list>div{gap:2px}
+ .quick-list button,.builder .quick-list button{padding:6px}
+ .section-workspace select{max-width:100%;text-overflow:ellipsis}
+}
