@@ -21,7 +21,7 @@ export default function Toolbar({open,tight,density}){
     <div className="banner-copy">
       <Link to="/dashboard">Dashboard　/　{home?"Analytics":title}</Link>
       <h1>{title} <button title="Reload" aria-label="Reload" onClick={()=>location.reload()}>⟳</button></h1>
-      <p>{home?(now.getHours()<12?"Good morning":now.getHours()<17?"Good afternoon":"Good evening")+", Admin · "+now.toLocaleString("en-IN",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"F2 · Add　 Ctrl + S · Save　 Esc · Close"}</p>
+      <p>{home?(now.getHours()<12?"Good morning":now.getHours()<17?"Good afternoon":"Good evening")+", Admin · "+now.toLocaleString("en-IN",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):pathname==="/story"||pathname.startsWith("/service-sections")?"Ctrl + S · Save changes":"F2 · Add　 Ctrl + S · Save　 Esc · Close"}</p>
     </div>
     <div className="tools">
       <span className="profile" title="Administrator">A</span>

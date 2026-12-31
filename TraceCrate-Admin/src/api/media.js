@@ -17,7 +17,6 @@ export async function uploadImage(file, folder) {
   const result = response?.data ?? response;
 
   if (!result?.url) {
-    console.error("Invalid upload response:", response);
 
     throw new Error(
       "Upload API did not return an image URL."

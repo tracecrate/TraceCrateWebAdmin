@@ -7,7 +7,7 @@ export const slugify = (value) =>
         .replace(/^-|-$/g, "");
 export const tabs = {
     services: ["Service Master"],
-    blogs: ["Article", "Images & SEO", "Content blocks"],
+    blogs: ["Article"],
     teams: ["Team member"],
 };
 function slots(size, values, defaults) {
@@ -36,7 +36,8 @@ export function draftFor(type, record = {}) {
         return {
             ...base,
             body: base.body?.trim() === aggregate.trim() ? "" : (base.body || ""),
-            cover_image_url: base.cover_image_url || base.image_url || "",
+            cover_image_url: base.cover_image_url || base.image_url || base.hero_image?.url || base.thumbnail_url || "",
+            cover_image_alt: base.cover_image_alt||base.hero_image?.alt||base.thumbnail_alt, cover_image_title:base.cover_image_title||base.hero_image?.title||base.thumbnail_title,
             category: base.category || { name: "General", slug: "general" },
             published_at: base.published_at
                 ? localMinute(new Date(base.published_at))
@@ -48,6 +49,8 @@ export function draftFor(type, record = {}) {
             seo: { ...base.seo },
         };
     }
+    const stats=base.highlight_stats || [];
+    const legacy=stats[0]?.metric && /^lead generation$/i.test(stats[0]?.label?.trim()||"") && !stats[1]?.metric;
     const detail = base.detail || {},
         value = detail.value_proposition || {},
         why = detail.why_choose_us || {};
@@ -55,7 +58,7 @@ export function draftFor(type, record = {}) {
         ...base,
         sort_order: base.sort_order || 1,
         media: { ...base.media },
-        highlight_stats: slots(2, base.highlight_stats, (i) => ({
+        highlight_stats: slots(2, legacy ? [{...stats[0],label:"High Conversion"},{metric:stats[0].label,label:stats[1]?.label||"High Conversion"}] : stats, (i) => ({
             theme: i ? "dark" : "green",
             icon_type: i ? "bar-levels" : "trending-up",
         })),
@@ -114,6 +117,10 @@ export function payload(type, draft) {
             .map((v) => v.trim())
             .filter(Boolean);
         data.image_url = data.cover_image_url || null;
+        const url=data.image_url,alt=data.cover_image_alt,title=data.cover_image_title;
+        Object.assign(data,{thumbnail_url:url,thumbnail_alt:alt,thumbnail_title:title,hero_image:{url,alt,title,caption:data.hero_image?.caption}})
+        data.seo={...data.seo,og_image_url:url,og_image_alt:alt,og_image_title:title}
+
         data.elements = data.elements.map((block, i) => ({
             ...block,
             sort_order: i + 1,
@@ -122,7 +129,7 @@ export function payload(type, draft) {
         data.body = data.body || "";
     }
     if (type === "services") {
-        data.slug = slugify(data.slug || data.title || "");
+        data.slug = slugify(data.slug || data.title || "").slice(0,180).replace(/-$/,"") || "service-"+crypto.randomUUID().slice(0,8);
         // Master edits must never replace the detail page.
         if (uuid) delete data.detail;
         else data.detail = { sections: [] };

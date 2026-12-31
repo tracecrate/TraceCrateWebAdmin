@@ -1,3 +1,5 @@
+import Compose from "./Compose";
+import {useEffect} from "react";
 import BulletInput from "./BulletInput";
 import {types} from "../../app/sectionTypes";
 import { useContext, useState } from "react";
@@ -14,8 +16,9 @@ function make(type) {
             type === "process"
                 ? "Our process"
                 : type === "benefits"
-                  ? "Why we are best"
+                  ? "Why Choose Us"
                   : "",
+        ...(type==="benefits" ? {title:"Why we are the best"} : {}),
         button:
             type === "hero"
                 ? "Contact us"
@@ -24,61 +27,29 @@ function make(type) {
                   : "",
         items:
             type === "benefits"
-                ? ["teal", "dark", "green"].map((theme) => ({ theme }))
+                ? Array.from({length:6},()=>({}))
                 : [],
     };
 }
-function template(s) {
-    const d = s.detail || {},
-        h = d.hero || {},
-        p = d.value_proposition || {},
-        w = d.why_choose_us || {};
-    return [
-        {
-            ...make("hero"),
-            badge: h.badge,
-            title: h.headline_prefix || s.title,
-            highlight: h.highlighted_text,
-            description: h.subheadline || s.summary,
-            image_url: s.media?.banner_image_url, image_alt:s.media?.banner_alt,image_title:s.media?.banner_title,
-        },
-        make("statistics"),
-        {
-            ...make("points"),
-            items: (s.sub_services || []).map(
-                ({ title, description, image_url,image_alt,image_title, checklist }) => ({
-                    title,
-                    description,
-                    image_url,image_alt,image_title,
-                    checklist,
-                }),
-            ),
-        },
-        {
-            ...make("process"),
-            badge: p.eyebrow || "Our process",
-            title: p.heading,
-            description: p.subheading,
-            items: (p.steps || [])
-                .filter((x) => x.title || x.description)
-                .map(({ title, description }) => ({ title, description })),
-        },
-        {
-            ...make("benefits"),
-            badge: w.eyebrow || "Why we are best",
-            title: w.heading_prefix,
-            highlight: w.highlighted_text,
-            items: (w.cards || []).map((x) => ({
-                title: x.headline,
-                description: x.sublabel,
-                theme: x.theme || "teal",
-            })),
-        },
-        { ...make("cta"), title: "Let’s start the journey together." },
-    ];
-}
 function SectionFields({ s, i }) {
     const key = "detail.sections." + i + ".";
+    if(s.type==="benefits") return <div className="fields section-body">
+        <Field path={key+"badge"} label="Small label" maxLength={240}/>
+        <Field path={key+"title"} label="Heading" maxLength={240}/>
+        {[0,1,2].map(n=><section key={n} className="repeat span fields">
+            <Media path={key+"items."+n+".image_url"} label={"Image "+(n+1)} folder="services/sub-services"/>
+        </section>)}
+        {[3,4,5].map(n=>{
+            const base=key+"items."+n+".";
+            return <section key={n} className="repeat span fields">
+                <strong className="span">Text card {n-2}</strong>
+                {n!==4 && <Field path={base+"checklist.0"} label="Top label" maxLength={240}/>}
+                <Field path={base+"title"} label="Main text" maxLength={240}/>
+                <Field path={base+"description"} label="Bottom text" maxLength={240}/>
+            </section>
+        })}
+    </div>
+    if(s.type==="text")return <div className="fields section-body"><Compose path={key+"description"} label="Page text"/></div>
     const type = s.type,
         stat = type === "statistics",
         points = type === "points",
@@ -86,11 +57,6 @@ function SectionFields({ s, i }) {
         cta = type === "cta";
     return (
         <div className="fields section-body">
-            <Field
-                path={key + "enabled"}
-                type="checkbox"
-                label="Active on detail page"
-            />
             {hero && (
                 <Field
                     path={key + "layout"}
@@ -106,8 +72,8 @@ function SectionFields({ s, i }) {
                 />
             )}
             {!stat && <Field path={key + "badge"} label="Small label" />}
-            <Field path={key + "title"} label={hero ? "Headline" : "Heading"} />
-            {!stat && (
+            {!points && <Field path={key + "title"} label={hero ? "Headline" : "Heading"} />}
+            {!stat && !points && (
                 <>
                     <Field path={key + "highlight"} label="Highlighted words" />
                     <Field
@@ -159,9 +125,7 @@ function SectionFields({ s, i }) {
                     create={() =>
                         points
                             ? { checklist: [] }
-                            : type === "benefits"
-                              ? { theme: "teal" }
-                              : {}
+                            : {}
                     }
                 >
                     {(p) => (
@@ -175,14 +139,7 @@ function SectionFields({ s, i }) {
                                 label={stat ? "Label" : "Description"}
                                 type={stat ? "text" : "textarea"}
                             />
-                            {type === "benefits" && (
-                                <Field
-                                    path={p + ".theme"}
-                                    label="Colour"
-                                    options={["teal", "green", "dark", "light"]}
-                                />
-                            )}
-                            {!stat && (
+                            {!stat && type !== "process" && (
                                 <Media
                                     path={p + ".image_url"}
                                     label="Image"
@@ -200,32 +157,17 @@ function SectionFields({ s, i }) {
     );
 }
 export default function SectionBuilder({kind}) {
-    const { draft, set } = useContext(EditorContext);
-    const list = draft.detail?.sections;
+    const { publishHero, draft, set, issues } = useContext(EditorContext);
+    const list = draft.detail?.sections ?? [];
     const [open, edit] = useState(-1);
+    useEffect(()=>{
+      const path=Object.keys(issues||{}).find(path=>issues[path])
+      if(path){edit(Number(path.split(".")[2]));requestAnimationFrame(()=>document.querySelector(".issue")?.scrollIntoView({block:"center"}))}
+    },[issues])
     function update(next, index) {
         set("detail.sections", next);
         edit(index);
     }
-    if (!Array.isArray(list))
-        return (
-            <div className="span builder">
-                <h3>Build the service page</h3>
-                <p>
-                    Start from the current page to keep its content, or choose
-                    an empty layout. Nothing changes until Save sections.
-                </p>
-                <button
-                    type="button"
-                    onClick={() => update(template(draft), 0)}
-                >
-                    Use current layout
-                </button>{" "}
-                <button type="button" onClick={() => update([], -1)}>
-                    Start empty
-                </button>
-            </div>
-        );
     function move(i, to) {
         const next = list.slice();
         next.splice(to, 0, ...next.splice(i, 1));
@@ -233,18 +175,12 @@ export default function SectionBuilder({kind}) {
     }
     return (
         <div className="span builder">
-            {!list.length && <button type="button" onClick={()=>update(template(draft),0)}>Build from service details</button>}
+            {!list.some(row=>row.enabled!==false) && <p>No details yet. Add or enable a section and save to publish.</p>}
             <div className="builder-bar">
                 <strong>{kind ? types[kind] : "Page order"} · {list.filter(s=>!kind || s.type===kind).length}</strong>
-                {kind && <button
-                    type="button"
-                    disabled={list.length >= 40}
-                    onClick={() => update([...list, make(kind)], list.length)}
-                >
-                    + Add {types[kind]}
-                </button>}
+                {Object.entries(types).filter(([k])=>k!=="cta").map(([k,label])=><button key={k} type="button" disabled={list.length>=40} onClick={()=>update([...list,make(k)],list.length)}>+ {label}</button>)}
             </div>
-            <p>{kind ? "Select a row to edit. Position sets its order across the whole detail page." : "Reorder sections here. Choose a section in the menu to add new content."}</p>
+            <p>{kind ? "Select a row to edit. Position sets its order across the whole detail page." : "Select a row to edit. Use the number to move it. The consultation banner stays at the end."}</p>
             {list.map((s, i) => (!kind || s.type===kind) && (
                 <section className="builder-row" key={i + "-" + s.type}>
 
@@ -315,12 +251,14 @@ export default function SectionBuilder({kind}) {
                             Remove
                         </button>
                     </div>
+                    {open === i && s.type==="hero" && <div className="builder-bar" style={{flexWrap:"wrap",padding:"12px"}}>
+                        <span>{s.enabled===false?"Hidden. Saving changes alone keeps this hero hidden.":"Visible after saving if the service is active."}</span>
+                        <button type="button" style={{background:"#041735",color:"white",padding:"10px 16px",borderRadius:10}} onClick={event=>publishHero(event,i)}>Save and publish hero</button>
+                        <small>Saves all section edits and enables this hero.</small>
+                    </div>}
                     {open === i && <SectionFields i={i} s={s} />}
                 </section>
             ))}
-            {!kind && !list.some((s) => s.enabled !== false) && (
-                <p>No visible sections. Only the service title will appear.</p>
-            )}
         </div>
     );
 }

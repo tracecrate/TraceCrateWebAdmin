@@ -1,8 +1,8 @@
-import { checkImages } from "./checkImages";
-import { headingError, metadataErrors } from "../../models/seo";
+import {validate} from "./validate";
+
 import { useMediaQueue } from "./useMediaQueue";
 import { useEffect, useState, useRef } from "react";
-import { draftFor, payload, slugify, tabs } from "../../models/content";
+import { draftFor, payload, slugify } from "../../models/content";
 import Button from "../../components/Button";
 import { Field, Media, EditorContext } from "./Controls";
 import ServiceFields from "./ServiceFields";
@@ -12,7 +12,7 @@ export default function Editor({ config, record, close, save }) {
     const type = config.name;
     const { stage, resolveMedia } = useMediaQueue();
     const [draft, change] = useState(() => draftFor(type, record));
-    const [tab, select] = useState(0);
+    const [issues,mark]=useState({});
     const [errors, setErrors] = useState([]);
     const [uploads, count] = useState(0);
     const [busy, working] = useState(false);
@@ -23,12 +23,13 @@ export default function Editor({ config, record, close, save }) {
         dialog.current.querySelector("input:not([type=hidden])")?.focus({preventScroll:true});
     }, []);
     function set(path, value) {
-        setErrors([]);
+        setErrors([]); mark(old=>({...old,[path]:null}));
         change((prev) => {
             const next = structuredClone(prev);
+            if(path==="body") next.elements=[];
             if (
                 path === "title" &&
-                (type !== "blogs" || !record.uuid) &&
+                !record.uuid &&
                 (!prev.slug || prev.slug === slugify(prev.title || ""))
             )
                 next.slug = slugify(value);
@@ -45,31 +46,18 @@ export default function Editor({ config, record, close, save }) {
         working(true);
         try {
             setErrors([]);
-            if(type==="teams"&&(!draft.name?.trim()||!draft.designation?.trim()))throw new Error("Enter the member’s name and designation.");
-            if (
-                type === "services" &&
-                (!draft.title?.trim() || !draft.summary?.trim())
-            ) {
-                select(0);
-                throw new Error(
-                    "Enter the service name and short description.",
-                );
-            }
-            if (type === "blogs" || type === "services") {
-                const meta = metadataErrors(draft.seo?.meta_title, draft.seo?.meta_description);
-                if (meta.length) { select(type === "blogs" ? 1 : 0); throw new Error(meta.join(" ")); }
-                if (type === "blogs") {
-                    const issue = headingError(draft.elements);
-                    if (issue) { select(2); throw new Error(issue); }
-                }
-            }
+            
             const outgoing=payload(type,draft);
-            checkImages(outgoing, path=>{if(type==="blogs")select(path.startsWith("elements")?2:1)});
+            validate(outgoing,type);
             await save(await resolveMedia(outgoing));
         } catch (err) {
+            const fields={...err.fields}
+            if(fields.slug)fields.title=fields.slug
+            mark(fields)
+            requestAnimationFrame(()=>dialog.current?.querySelector(".issue")?.scrollIntoView({block:"center"}))
             setErrors(
                 Object.keys(err.fields || {}).length
-                    ? Object.values(err.fields).flat()
+                    ? [...new Set(Object.values(err.fields).flat())]
                     : [err.message],
             );
         } finally {
@@ -87,44 +75,12 @@ export default function Editor({ config, record, close, save }) {
                     <h2>
                         <button type="button" data-cancel disabled={busy} onClick={close} aria-label="Back to list">←</button>　{record.uuid ? "Edit" : "Add"} {config.singular}
                     </h2>
-                    {tabs[type].length > 1 && (
-                        <nav>
-                            {tabs[type].map((t, i) => (
-                                <button
-                                    type="button"
-                                    disabled={busy}
-                                    aria-pressed={tab === i}
-                                    key={t}
-                                    onClick={() => {
-                                        select(i);
-                                        window.scrollTo(0,0);
-                                    }}
-                                >
-                                    {t}
-                                </button>
-                            ))}
-                        </nav>
-                    )}
                 </header>
                 <div ref={body} className="editor-scroll">
                     <fieldset disabled={busy} className="fields">
-                        {type === "blogs" && (
-                            <div
-                                className="span"
-                                style={{
-                                    background: "#eef8f7",
-                                    padding: 14,
-                                    borderRadius: 12,
-                                    fontSize: 13,
-                                }}
-                            >
-                                Use Images & SEO for your cover. Add article text
-                                and images in Content blocks.
-                            </div>
-                        )}
                         <EditorContext.Provider
                             value={{
-                                stage,
+                                issues,stage,
                                 draft,
                                 set,
                                 uploads,
@@ -134,7 +90,7 @@ export default function Editor({ config, record, close, save }) {
                             {type === "services" ? (
                                 <ServiceFields />
                             ) : type === "blogs" ? (
-                                <BlogFields tab={tab} />
+                                <BlogFields />
                             ) : (
                                 <>
                                     <Field

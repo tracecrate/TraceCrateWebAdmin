@@ -1,3 +1,4 @@
+import {statusesByCode} from "../statuses";
 import {useEffect,useState} from "react";
 import {createPortal} from "react-dom";
 import {Link} from "react-router-dom";
@@ -44,7 +45,7 @@ export default function Dashboard(){
       <div className="between"><h2>{c.total}</h2><div className="bars" aria-label="Recent additions">{c.series.slice(-12).map((v,n)=><b key={n} title={data.dates.slice(-12)[n]+" · "+v} style={{height:3+40*v/Math.max(...c.series,1)}}/>)}</div></div>
       <footer><span>{c.active} active</span>　{sum(c.series)} added in {days} days</footer>
     </Link>)}</div>
-    <div className="twos"><Trend series={series} dates={dates}/><div className="stack">{["new","contacted","closed"].map((s,i)=><Link className="panel metric" key={s} to="/enquiries"><i><Icon name={["enquiries","teams","services"][i]}/></i><div><small>{s} enquiries</small><h3>{statuses[s]||0}</h3></div><b><svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M2 20L11 11L17 16L27 5M18 5H27V14"/></svg></b></Link>)}</div></div>
+    <div className="twos"><Trend series={series} dates={dates}/><div className="stack">{Object.keys(statusesByCode).map((s,i)=><Link className="panel metric" key={s} to="/enquiries"><i><Icon name={["enquiries","teams","services","enquiries","teams"][i]}/></i><div><small>{statusesByCode[s]}</small><h3>{statuses[s]||0}</h3></div><b><svg width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M2 20L11 11L17 16L27 5M18 5H27V14"/></svg></b></Link>)}</div></div>
     <div className="threes">
       <section className="panel"><h4>Content mix</h4><div className="donut" style={{background:count?"conic-gradient("+slices.join(",")+")":"#e6e9ef"}}><strong>{count}</strong></div>
         {cards.map((c,i)=><Link key={i} className="line" to={"/"+groups[i]}><b style={{color:colors[i]}}>●</b>{labels[i]}<strong>{c.total}</strong></Link>)}
@@ -55,6 +56,6 @@ export default function Dashboard(){
       </section>
     </div>
     <div className="twos"><section className="panel"><h4>Enquiries by hour · last 7 days</h4><div className="heat">{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((day,i)=><div key={day}><small>{day}</small>{heat.slice(24*i,24*i+24).map((v,j)=><i style={{opacity:.1+.9*v/peak}} title={day+" "+j+":00 · "+v} key={j}/>)}</div>)}</div></section>
-    <section className="panel"><h4>Workspace · {admins} active admins</h4>{["Ctrl K|Search modules","Alt 1–7|Open a module","F2|New record","Ctrl S|Save changes","Esc|Close editor"].map(s=><div className="line" key={s}>{s.split("|")[1]}<strong>{s.split("|")[0]}</strong></div>)}</section></div>
+    <section className="panel"><h4>Workspace · {admins} active admins</h4>{["Ctrl K|Search modules","Alt 1–8|Open a module","F2|New record","Ctrl S|Save changes","Esc|Close editor"].map(s=><div className="line" key={s}>{s.split("|")[1]}<strong>{s.split("|")[0]}</strong></div>)}</section></div>
   </div>
 }

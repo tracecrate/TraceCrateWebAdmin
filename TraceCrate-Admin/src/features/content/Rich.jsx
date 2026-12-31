@@ -1,3 +1,4 @@
+import FormatIcon from "./FormatIcon";
 import {useRef,useId} from "react";
 export default function Rich({label,value,onChange,maxLength}){
   const input=useRef(null),id=useId();
@@ -17,7 +18,7 @@ export default function Rich({label,value,onChange,maxLength}){
   return <div className="span write"><label htmlFor={id}>{label}</label>
     <div className="quick-blocks" role="group" aria-label="Text formatting">
       {[["Bold","**"],["Italic","_"],["Underline","++"],["Link","["]].map(([name,m])=>
-        <button type="button" key={m} onMouseDown={e=>e.preventDefault()} onClick={()=>mark(m)}>{name}</button>)}
+        <button type="button" key={m} title={name} aria-label={name} onMouseDown={e=>e.preventDefault()} onClick={()=>mark(m)}><FormatIcon name={name}/></button>)}
       <small>{value.length.toLocaleString()} / {maxLength.toLocaleString()}</small>
     </div>
     <textarea id={id} ref={input} rows={6} value={value} maxLength={maxLength} onChange={onChange} onKeyDown={e=>{

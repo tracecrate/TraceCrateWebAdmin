@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useField, Field, Media } from "./Controls";
+import { useField, Issue } from "./Controls";
 
 // Master bullets carry existing image and description metadata. Checklists are strings.
 export default function BulletInput({ path, master = false }) {
@@ -24,7 +24,7 @@ export default function BulletInput({ path, master = false }) {
     onChange(copy);
   }
   return <div className="span quick-list">
-    <strong>Bullet points</strong>
+    <strong>Bullet points</strong><Issue path={path}/>
     <small>Press Enter for the next point or paste several lines.</small>
     {[...rows, null].map((row, i) => (
       <div key={i}>
@@ -35,7 +35,7 @@ export default function BulletInput({ path, master = false }) {
           onKeyDown={e => {
             if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
             e.preventDefault();
-            if (e.currentTarget.value.trim()) focus(i + 1);
+            if (e.currentTarget.value.trim()) inputs.current[i + 1]?.focus();
           }}
           onPaste={e => {
             const lines = e.clipboardData.getData("text").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -46,6 +46,7 @@ export default function BulletInput({ path, master = false }) {
             onChange(copy);
             focus(i + lines.length);
           }}/>
+        <Issue path={path+"."+i+(master?".title":"")}/>
         {i < rows.length && <>
           <button type="button" aria-label="Move up" disabled={!i} onClick={()=>move(i,-1)}>↑</button>
           <button type="button" aria-label="Move down" disabled={i===rows.length-1} onClick={()=>move(i,1)}>↓</button>
@@ -53,6 +54,5 @@ export default function BulletInput({ path, master = false }) {
         </>}
       </div>
     ))}
-    {master&&rows.map((row,i)=><details key={i} className="repeat"><summary>Checklist, image & description · {row.title||"Point "+(i+1)}</summary><div className="fields"><Field path={path+"."+i+".description"} label="Description" type="textarea"/><BulletInput path={path+"."+i+".checklist"}/><Media path={path+"."+i+".image_url"} label="Point image" folder="services/sub-services"/></div></details>)}
   </div>;
 }

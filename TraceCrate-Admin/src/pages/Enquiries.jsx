@@ -1,3 +1,4 @@
+import {statusesByCode} from "../statuses";
 import {request} from "../api/client";
 import PageTitle from "../components/PageTitle";
 import { useCallback, useState } from "react";
@@ -19,15 +20,15 @@ export default function Enquiries() {
     { label: "Name", render: (r) => r.name },
     { label: "Email", render: (r) => r.email },
     {
-      label: "Status",
+      label: "Callback Status",
       render: (r) => (
         <select
-          value={r.status}
+          aria-label="Callback Status" value={r.status}
           onChange={(e) => run(api.update(r.uuid, { status: e.target.value }))}
           className="rounded border p-1"
         >
-          {["new", "contacted", "closed"].map((s) => (
-            <option key={s}>{s}</option>
+          {Object.keys(statusesByCode).map((s) => (
+            <option key={s} value={s}>{statusesByCode[s]}</option>
           ))}
         </select>
       ),

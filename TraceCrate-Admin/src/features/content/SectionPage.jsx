@@ -1,4 +1,4 @@
-import {checkImages} from "./checkImages";
+import {validate} from "./validate";
 import { serviceOutline } from "../../models/seo";
 import { useEffect, useState } from "react";
 import {types} from "../../app/sectionTypes";
@@ -19,41 +19,67 @@ function PageEditor({ record, onSave, onDirty, dirty, kind }) {
         return ()=>window.removeEventListener("beforeunload",warn);
     },[dirty]);
     const [draft, change] = useState(record);
+    const [issues,mark]=useState({});
     const [busy, working] = useState(false);
     const [message, notify] = useState("");
     const { stage, resolveMedia } = useMediaQueue();
     function set(path, value) {
-        notify("");
+        notify("");mark(old=>({...old,[path]:null}));
         onDirty(true);
         change((old) => {
             const next = structuredClone(old);
             const keys = path.split("."),
                 last = keys.pop();
-            keys.reduce((parent, key) => (parent[key] ??= {}), next)[last] =
+            keys.reduce((parent, key, index) => {
+                const numeric = /^\d+$/.test(keys[index+1] ?? last);
+                if (numeric && !Array.isArray(parent[key])) parent[key]=[];
+                if (!numeric && Array.isArray(parent[key]) && !parent[key].length) parent[key]={};
+                if (key==="items" && parent.type==="benefits") {
+                    while(parent.items.length<6) parent.items.push({});
+                }
+                return parent[key] ??= {};
+            }, next)[last] =
                 value;
             return next;
         });
     }
-    async function submit(e) {
+    async function submit(e, publishIndex = -1) {
         e.preventDefault();
         if (busy || !draft.detail?.sections) return;
         working(true);
         notify("");
         try {
-            const rows = draft.detail.sections.map((section) => ({
+            const rows = draft.detail.sections.map((section,index) => ({
                 ...section,
+                ...(index===publishIndex && section.type==="hero" ? {enabled:true} : {}),
                 items: section.items?.map((item) => ({
                     ...item,
                     checklist: item.checklist?.filter((line) => line.trim()),
                 })),
             }));
-            checkImages(rows);
+            validate({detail:{sections:rows}});mark({});
             const saved = await saveSections(record, await resolveMedia(rows));
             change(saved);
             onSave(saved);
             onDirty(false);
-            notify("Sections saved.");
+            const heroes=saved.detail.sections.filter(s=>s.type==="hero");
+            if(!heroes.length) return notify("Sections saved.");
+            if(!saved.is_active) return notify("Saved. Activate this service in Service Master to publish.");
+            const visible=heroes.filter(s=>s.enabled!==false);
+            if(!visible.length) return notify("Saved. Hero is hidden. Open it and choose Save and publish hero.");
+            try {
+                const base=import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
+                const response=await fetch(base+"/services/"+encodeURIComponent(saved.slug),{cache:"no-store",signal:AbortSignal.timeout(10000)});
+                if(!response.ok)throw Error();
+                const live=(await response.json()).data.detail.sections.filter(s=>s.type==="hero" && s.enabled!==false);
+                const fields=["title","badge","highlight","description","image_url","button","link","layout"];
+                if(live.length!==visible.length || !visible.every((row,i)=>fields.every(k=>row[k]===live[i][k])))throw Error();
+                notify("Saved. Hero verified on the public API.");
+            }catch{
+                notify("Saved, but the public API did not confirm the hero. Check the service URL and API settings.");
+            }
         } catch (error) {
+            mark(error.fields||{});
             notify(
                 Object.values(error.fields || {})
                     .flat()
@@ -67,13 +93,8 @@ function PageEditor({ record, onSave, onDirty, dirty, kind }) {
         <form onSubmit={submit} noValidate>
             <fieldset className="fields" disabled={busy}>
                 <EditorContext.Provider
-                    value={{ draft, set, stage, uploads: 0, lock: () => {} }}
+                    value={{ publishHero:(event,index)=>submit(event,index), issues,draft, set, stage, uploads: 0, lock: () => {} }}
                 >
-                    <details className="span repeat">
-                        <summary>SEO heading outline</summary>
-                        <p>Only the first enabled hero can be H1. Other sections use H2, their cards use H3 when a section heading exists, and statistics remain text. If there is no first hero, the service name supplies the accessible H1 automatically.</p>
-                        <ol>{serviceOutline(draft.detail?.sections || [], draft.title).map((row,i)=><li key={i} style={{marginLeft:(row.level-1)*16}}>H{row.level} · {row.text}{row.automatic?" (automatic)":""}</li>)}</ol>
-                    </details>
                     <SectionBuilder key={kind || "order"} kind={kind} />
                 </EditorContext.Provider>
             </fieldset>
@@ -92,7 +113,7 @@ function PageEditor({ record, onSave, onDirty, dirty, kind }) {
 
 export default function SectionPage() {
     const {kind:route} = useParams();
-    const kind = Object.hasOwn(types,route) ? route : null;
+    const kind=null;
     const [records, load] = useState(null),
         [id, select] = useState(()=>sessionStorage.getItem("editingService") || ""),
         [error, fail] = useState(""),
@@ -108,7 +129,6 @@ export default function SectionPage() {
     const current = records?.find((row) => row.uuid === id);
     return (
         <>
-            <nav className="quick-blocks section-tabs">{Object.entries({order:"Page order",...types}).map(([k,label])=><Link className={(kind||"order")===k?"chosen":""} key={k} to={k==="order"?"/service-sections":"/service-sections/"+k}>{label}</Link>)}</nav>
             <section className="panel section-workspace">
                 {error ||
                     (!records ? (

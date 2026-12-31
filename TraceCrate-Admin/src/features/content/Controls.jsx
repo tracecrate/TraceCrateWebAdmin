@@ -58,7 +58,7 @@ export function Field({
             ) : (
                 <input type={type} {...props} />
             )}
-            {count && <small>{Array.from(String(value ?? "")).length}/{maxLength} characters</small>}
+            <Issue path={path}/>{count && <small>{Array.from(String(value ?? "")).length}/{maxLength} characters</small>}
         </label>
     );
 }
@@ -67,7 +67,7 @@ export function Media({ path, ...props }) {
     const dot=path.lastIndexOf("."), parent=dot<0?"":path.slice(0,dot+1), key=path.slice(dot+1);
     const pairs={og_image_url:["og_image_alt","og_image_title"],icon_svg_url:["icon_alt","icon_title"],banner_image_url:["banner_alt","banner_title"],image_url:["image_alt","image_title"],cover_image_url:["cover_image_alt","cover_image_title"],thumbnail_url:["thumbnail_alt","thumbnail_title"],url:["alt",parent.startsWith("elements.")?"image_title":"title"]};
     const names=pairs[key];
-    return <><MediaField {...field} {...props}/>{names&&<><Field required={!!field.value} maxLength={240} path={parent+names[0]} label={props.label+" alt text"}/><Field required={!!field.value} maxLength={240} path={parent+names[1]} label={props.label+" title"}/></>}</>;
+    return <><MediaField {...field} {...props}/><Issue path={path}/>{names&&<><Field required={!!field.value} maxLength={240} path={parent+names[0]} label={props.label+" alt text"}/><Field required={!!field.value} maxLength={240} path={parent+names[1]} label={props.label+" title"}/></>}</>;
 }
 export function Repeat({ path, label, create, children, appendLabel, fixed = false }) {
     const { value: raw, onChange } = useField(path);
@@ -146,4 +146,8 @@ export function Basics() {
             <Field path="is_active" label="Active" type="checkbox" />
         </>
     );
+}
+export function Issue({path}){
+ const message=useContext(EditorContext).issues?.[path]
+ return message?<small role="alert" className="issue">{[message].flat().join(" ")}</small>:null
 }

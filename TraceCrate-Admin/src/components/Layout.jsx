@@ -24,7 +24,7 @@ export default function Layout() {
       if(dialog){if(e.key==="Escape"&&dialog.tagName!=="DIALOG")dialog.querySelector('[aria-label=Close],[data-cancel]')?.click();return}
       if(e.key==="Escape"){setOpen(false);document.activeElement?.blur()}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();document.querySelector(".finder input")?.focus()}
-      if(e.altKey&&/^[1-7]$/.test(e.key)){e.preventDefault();navigate("/"+modules.filter(m=>m.group!=="Sections")[Number(e.key)-1].name)}
+      if(e.altKey&&/^[1-8]$/.test(e.key)){e.preventDefault();navigate("/"+modules.filter(m=>m.group!=="Sections")[Number(e.key)-1].name)}
       if(e.key==="F2"){e.preventDefault();document.querySelector(".record-tools .primary")?.click()}
     };
     window.addEventListener("keydown",key);return ()=>window.removeEventListener("keydown",key);

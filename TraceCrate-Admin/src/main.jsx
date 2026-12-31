@@ -1,3 +1,4 @@
+import Story from "./pages/Story";
 import Dashboard from "./pages/Dashboard";
 import "@fontsource/poppins/400.css";
 import "@fontsource/poppins/500.css";
@@ -34,6 +35,7 @@ createRoot(document.getElementById("root")).render(
               }
             />
           ))}
+          <Route path="story" element={<Story/>}/>
           <Route path="dashboard" element={<Dashboard/>}/>
           <Route path="service-sections/:kind?" element={<SectionPage/>}/>
 <Route path="enquiries" element={<Enquiries />} />

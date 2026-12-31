@@ -100,3 +100,57 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .shell .full-editor footer{position:sticky;bottom:0;z-index:2;background:white;box-shadow:0 -5px 15px #11223e08;border-radius:0 0 11px 11px;padding-block:13px}
 .full-editor .fields{row-gap:18px}
 @media(max-width:700px){.profile{display:none}.shell .banner.short .tools{display:flex}.shell .full-editor form>header,.shell .editor-scroll{padding:14px}.shell .quick-list>div{gap:3px}.shell .quick-list input{min-width:0}.full-editor nav button{padding-inline:8px}}
+
+/* Shared form controls */
+:is(.fields,.scms-card,.full-editor,.section-workspace) label,
+.tc-upload strong,.compose>strong,.write>label {font-size:13px;font-weight:500;color:#15171a}
+:is(.fields,.scms-card,.full-editor,.section-workspace) :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),textarea,select){
+  min-width:0;max-width:100%;background:white;border:1px solid #d1d2d5;border-radius:7px;
+  padding:10px 13px;font:400 14px/1.5 Poppins,sans-serif;color:#14161a;box-shadow:none
+}
+:is(.fields,.scms-card,.full-editor,.section-workspace) :is(input,textarea,select):focus,
+.compose .tiptap:focus,.write textarea:focus {outline:2px solid #051937;outline-offset:-1px}
+:is(.fields,.scms-card,.full-editor,.section-workspace) :is(input,textarea,select):disabled {opacity:.5;cursor:not-allowed}
+body :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:#061a3a}
+body :is(.fields,.scms-card) input:is([type=checkbox],[type=radio]){width:16px;height:16px;min-height:0;padding:0;flex:none}
+.tc-media,.tc-upload {width:100%;min-width:0}
+.tc-upload input[hidden]{display:none!important}
+.tc-upload small {display:block;color:#696e76;font-size:12px;font-weight:400;margin-top:3px}
+.tc-upload button.tc-zone {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;
+  min-height:176px;padding:16px;margin-top:13px;border:1px dashed #8b9199;border-radius:8px;
+  background:#f8f9fb;color:#10151d;font:500 13px/1.5 Poppins,sans-serif;cursor:pointer
+}
+.tc-zone>*{pointer-events:none}
+.tc-upload button.tc-zone:is(:hover,:focus-visible,[data-over=true]) {background:#f0f5ff;border-color:#071d40;color:#071d40}
+.tc-cloud{display:grid;place-items:center;width:34px;height:34px;background:#eaf0fc;color:#081d3f;border-radius:9px;margin-bottom:3px}
+.tc-preview img{height:88px;max-width:100%;object-fit:contain;border-radius:6px}
+.tc-media .tc-remove{margin-top:6px;color:#ad2232;font-size:12px;background:white;padding:4px 0}
+body :is(.compose,.write) .quick-blocks {
+ display:flex;align-items:center;flex-wrap:wrap;gap:1px;margin:7px 0 0;padding:3px 8px;
+ background:white;border:1px solid #cacbd0;border-radius:7px 7px 0 0
+}
+body :is(.compose,.write) .quick-blocks button[type=button] {
+ display:grid;place-items:center;min-width:28px;height:29px;font:500 14px/1 Arial,sans-serif;
+ padding:3px;border:0;border-radius:4px;background:white;color:#15171a
+}
+body :is(.compose,.write) .quick-blocks button[type=button]:is(:hover,:focus-visible){background:#eaf0fc;color:#061939}
+.write .quick-blocks small{margin-left:auto;color:#696e76}
+body .compose .tiptap,body .fields .write textarea {
+ display:block;padding:14px;min-height:156px;border:1px solid #cacbd0;border-top:0;
+ border-radius:0 0 7px 7px;background:white;font-size:14px;line-height:1.65
+}
+.compose .tiptap>:first-child{margin-top:0}
+@media(max-width:640px){body :is(.compose,.write) .quick-blocks button[type=button]{min-width:34px;height:36px}}
+
+.blog-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.blog-pair>section{min-width:0;padding:18px;border-radius:9px;box-shadow:0 1px 5px #06193712;border:1px solid #eceef1;background:white}
+.blog-pair .blog-upload.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.blog-pair .tc-media{grid-column:1/-1}
+.blog-pair .tc-zone{min-height:174px}
+.blog-pair .compose .tiptap{min-height:210px}
+.blog-pair .compose>strong,.blog-pair .tc-upload>strong{font-weight:600;font-size:14px}
+.blog-pair .compose .quick-blocks{margin-top:14px}
+.blog-pair .compose .quick-blocks button:last-child{margin-left:auto}
+@media(max-width:1050px){.blog-pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.blog-pair .blog-upload.fields{grid-template-columns:minmax(0,1fr)}.blog-pair>section{padding:12px}}

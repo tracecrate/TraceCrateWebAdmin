@@ -1,0 +1,9 @@
+.compose{min-width:0}.compose .quick-blocks{margin:10px 0 0;padding:8px;border:1px solid #dde3ea;background:#f8fafc;border-radius:10px 10px 0 0;display:flex;flex-wrap:wrap;gap:5px}
+.compose .quick-blocks button{font-size:12px;padding:6px 9px;background:white;border:1px solid #dde3ea;border-radius:6px}
+.compose .quick-blocks button:hover{color:white;background:#123447}
+.compose .tiptap{padding:20px;min-height:240px;line-height:1.7;border:1px solid #dde3ea;overflow-wrap:anywhere;border-radius:0 0 10px 10px}
+.compose .tiptap:focus{outline:2px solid teal}
+.tiptap h2,.tiptap h3{font-size:1.6em;font-weight:600;margin:1em 0 .5em}.tiptap h3{font-size:1.25em}
+.tiptap blockquote{margin:1.6em 0;padding:1.5em 2em;background:#eaf2f1;border-radius:14px;font:italic 1em/1.75 monospace}
+.tiptap p{margin:.7em 0}.tiptap ul{list-style:disc;padding-left:1.5em}.tiptap ol{list-style:decimal;padding-left:1.5em}.tiptap a{color:#007d80;text-decoration:underline}.tiptap mark{background:#c8f5f1;color:#006b70}.tiptap img{max-width:100%}
+.fields .issue{color:#ae192e;display:block;font-size:13px;scroll-margin-top:145px}

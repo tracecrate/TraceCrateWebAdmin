@@ -181,4 +181,4 @@
 }
 
 .service-icon {display:grid;place-items:center;background:#14171f;border-radius:12px;flex:none;width:44px;height:44px}
-.service-icon img {width:32px;height:32px;object-fit:contain;filter:contrast(.5) brightness(2.2)}
+.service-icon img {width:32px;height:32px;object-fit:contain;filter:brightness(0) invert(1)}

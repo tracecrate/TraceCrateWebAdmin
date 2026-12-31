@@ -1,5 +1,6 @@
+import UploadArea from "./UploadArea";
 import { metadataErrors, SEO_LIMITS } from "../../models/seo";
-import { rasterAccept, imageError } from "../../api/mediaRules";
+import { imageError } from "../../api/mediaRules";
 import {useEffect,useMemo,useState} from "react";
 import {request} from "../../api/client";
 import {uploadImage} from "../../api/media";
@@ -12,11 +13,10 @@ function SlotCard({group,id,item,save}) {
   const [draft,set]=useState(item),[file,setFile]=useState(null),[busy,loading]=useState(false),[notice,message]=useState("");
   useEffect(()=>{set(item);setFile(null)},[item]);
   const update=(key,value)=>set(prev=>({...prev,[key]:value}));
-  function chooseFile(event) {
-    const chosen=event.target.files?.[0];
+  function chooseFile(chosen) {
     if (!chosen) return;
     const error=imageError(chosen,"site/images");
-    if(error){message(error);setFile(null);event.target.value="";return;}
+    if(error){message(error);setFile(null);return;}
     message("");setFile(chosen);
   }
   async function submit(reset=false){
@@ -37,7 +37,7 @@ function SlotCard({group,id,item,save}) {
     <header><div><strong>{item.label}</strong><small>{group==="images"?item.page:id} · {id}</small></div></header>
     {group==="images"?<>
       {draft.url?<img className="scms-preview" src={urlOf(draft.url)} alt={draft.alt||""}/>:<div className="scms-preview scms-placeholder">Image placeholder</div>}
-      <label>Replace image (max 1 MB)<input type="file" accept={rasterAccept} onChange={chooseFile}/></label>
+      <UploadArea label="Replace image" folder="site/images" onFile={chooseFile} selected={!!file}/>
       {file&&<small>{file.name} · uploads on save</small>}
       <label>Image URL (optional)<input value={draft.url?.startsWith("/")?"":draft.url||""} placeholder="Current Figma asset" onChange={e=>update("url",e.target.value)}/></label>
       <label className="scms-check"><input type="checkbox" checked={!!draft.decorative} onChange={e=>update("decorative",e.target.checked)}/>Decorative image (empty alt)</label>
@@ -46,7 +46,7 @@ function SlotCard({group,id,item,save}) {
     </>:group==="text"?<label>{item.heading?"Heading text (required)":"Editable copy"}<textarea required={!!item.heading} rows={5} value={draft.value||""} onChange={e=>update("value",e.target.value)} /></label>:<>
       <label>Meta title<input required maxLength={SEO_LIMITS.title} value={draft.title} onChange={e=>update("title",e.target.value)}/><small>{draft.title.length} characters</small></label>
       <label>Meta description<textarea required maxLength={SEO_LIMITS.description} value={draft.description} onChange={e=>update("description",e.target.value)}/><small>{draft.description.length} characters</small></label>
-      <label>Upload social sharing image (max 1 MB)<input type="file" accept={rasterAccept} onChange={chooseFile}/></label>{file&&<small>{file.name} · uploads on save</small>}<label>Social sharing image URL<input type="url" value={draft.og_image_url||""} onChange={e=>update("og_image_url",e.target.value)}/></label>
+      <UploadArea label="Upload social sharing image" folder="site/images" onFile={chooseFile} selected={!!file}/>{file&&<small>{file.name} · uploads on save</small>}<label>Social sharing image URL<input type="url" value={draft.og_image_url||""} onChange={e=>update("og_image_url",e.target.value)}/></label>
       <div className="scms-search"><small>{website}{id}</small><b>{draft.title}</b><span>{draft.description}</span></div>
     </>}
     <footer><button disabled={busy} type="submit">{busy?"Saving…":"Save changes"}</button><button disabled={busy} type="button" onClick={()=>submit(true)}>Reset design default</button></footer>

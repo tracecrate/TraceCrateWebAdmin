@@ -1,4 +1,5 @@
 const paths = {
+  story:"M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M15 8h1",
   dashboard:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   "service-sections":"M3 5h18v4H3z M3 13h7v7H3z M14 13h7v7h-7z",
   teams:
