@@ -15,3 +15,14 @@ assert.throws(()=>checkImages({media:{icon_svg_url:"test",icon_alt:"alt"}}));
 assert.throws(()=>checkImages({seo:{og_image_url:"test"}}));
 assert.throws(()=>checkImages([{items:[{image_url:"test"}]}]));
 console.log("Editor validation and article preservation PASS");
+import {validate} from "../src/features/content/validate.js"
+const article=draftFor("blogs",{title:"New story",excerpt:"News",cover_image_url:"https://example.org/photo.webp",seo:{highlight:"New"}})
+assert.throws(()=>validate(payload("blogs",article),"blogs"))
+article.cover_image_alt="Photo"
+article.cover_image_title="Title"
+const outgoing=payload("blogs",article)
+validate(outgoing,"blogs")
+assert.equal(outgoing.thumbnail_url,outgoing.hero_image.url)
+assert.equal(outgoing.seo.og_image_url,outgoing.cover_image_url)
+assert.throws(()=>validate({...outgoing,seo:{highlight:"Missing"}},"blogs"))
+console.log("Single image and title highlight PASS")
